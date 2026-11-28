@@ -231,3 +231,13 @@ export function MoonIcon({ size }: IconProps) {
     </Svg>
   );
 }
+
+export function MoreIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <circle cx="8" cy="3.5" r="1.3" fill="currentColor" />
+      <circle cx="8" cy="8" r="1.3" fill="currentColor" />
+      <circle cx="8" cy="12.5" r="1.3" fill="currentColor" />
+    </Svg>
+  );
+}

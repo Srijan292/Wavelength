@@ -4,7 +4,7 @@ import { useFavorites } from "../../context/FavoritesContext";
 import { usePlaylists } from "../../context/PlaylistsContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDuration } from "../../lib/format";
-import { HeartIcon, PauseIcon, PlayIcon } from "../icons";
+import { HeartIcon, MoreIcon, PauseIcon, PlayIcon } from "../icons";
 import { Cover } from "../Cover";
 
 interface SongRowProps {
@@ -257,24 +257,84 @@ export function SongRow({
         >
           <HeartIcon filled={favorite} />
         </button>
-        <button type="button" className="btn-text" onClick={onPlayNext}>
-          Play next
-        </button>
-        <button type="button" className="btn-text" onClick={onQueue}>
-          Queue
-        </button>
-        <div className="playlist-picker" ref={pickerRef}>
+
+        <div className="song-menu" ref={pickerRef}>
           <button
             type="button"
-            className="btn-text"
+            className={
+              pickerOpen
+                ? "btn-icon btn-icon--small btn-icon--toggled"
+                : "btn-icon btn-icon--small"
+            }
+            aria-label={`More actions for ${song.title}`}
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen((v) => !v)}
           >
-            + Playlist
+            <MoreIcon />
           </button>
+
           {pickerOpen && (
-            <div className="playlist-picker__menu" role="dialog" aria-label="Add to playlist">
-              <div className="playlist-picker__title">Add to playlist</div>
+            <div className="song-menu__dropdown" role="menu" aria-label={`Actions for ${song.title}`}>
+              <button
+                type="button"
+                role="menuitem"
+                className="song-menu__item"
+                onClick={() => {
+                  setPickerOpen(false);
+                  onPlayNext();
+                }}
+              >
+                Play next
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="song-menu__item"
+                onClick={() => {
+                  setPickerOpen(false);
+                  onQueue();
+                }}
+              >
+                Add to queue
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="song-menu__item"
+                onClick={() => {
+                  setPickerOpen(false);
+                  startEditing();
+                }}
+              >
+                Edit details
+              </button>
+              {onRemoveFromPlaylist && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="song-menu__item song-menu__item--danger"
+                  onClick={() => {
+                    setPickerOpen(false);
+                    onRemoveFromPlaylist();
+                  }}
+                >
+                  Remove from playlist
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                className="song-menu__item song-menu__item--danger"
+                onClick={() => {
+                  setPickerOpen(false);
+                  onDelete();
+                }}
+              >
+                Delete song
+              </button>
+
+              <div className="song-menu__divider" />
+              <div className="playlist-picker__title">Playlists</div>
               {playlists.length > 0 && (
                 <div className="playlist-picker__list">
                   {playlists.map((pl) => {
@@ -297,7 +357,10 @@ export function SongRow({
                   })}
                 </div>
               )}
-              <form className="playlist-picker__form" onSubmit={(e) => void handleQuickCreatePlaylist(e)}>
+              <form
+                className="playlist-picker__form"
+                onSubmit={(e) => void handleQuickCreatePlaylist(e)}
+              >
                 <input
                   type="text"
                   value={newPlName}
@@ -312,21 +375,6 @@ export function SongRow({
             </div>
           )}
         </div>
-        {onRemoveFromPlaylist && (
-          <button
-            type="button"
-            className="btn-text btn-text--danger"
-            onClick={onRemoveFromPlaylist}
-          >
-            Remove
-          </button>
-        )}
-        <button type="button" className="btn-text" onClick={startEditing}>
-          Edit
-        </button>
-        <button type="button" className="btn-text btn-text--danger" onClick={onDelete}>
-          Delete
-        </button>
       </div>
     </div>
   );
