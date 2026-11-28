@@ -79,7 +79,7 @@ export function SettingsMenu() {
       : (
           ACCENTS.find((a) => a.value === accent)?.[
             resolved === "dark" ? "darkSwatch" : "lightSwatch"
-          ] ?? "#8B5CF6"
+          ] ?? "#10B981"
         ).toUpperCase();
 
   return (
@@ -102,20 +102,20 @@ export function SettingsMenu() {
         <ContrastIcon size={15} />
       </button>
 
-      {open && (
+      <div
+        className={open ? "settings-backdrop settings-backdrop--open" : "settings-backdrop"}
+        aria-hidden={!open}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setOpen(false);
+        }}
+      >
         <div
-          className="settings-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
-          }}
+          className={open ? "settings-modal settings-modal--open" : "settings-modal"}
+          id={panelId}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Account and settings"
         >
-          <div
-            className="settings-modal"
-            id={panelId}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Account and settings"
-          >
             <header className="settings-modal__header">
               <h2>Account &amp; Settings</h2>
               <button
@@ -433,7 +433,6 @@ export function SettingsMenu() {
             </footer>
           </div>
         </div>
-      )}
     </div>
   );
 }

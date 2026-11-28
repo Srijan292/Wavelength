@@ -834,7 +834,19 @@
   color: var(--text);
   font-size: 13px;
   font-weight: 500;
-  transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.account-pill:active {
+  transform: scale(0.96);
+}
+
+.account-pill svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.account-pill--open svg {
+  transform: rotate(180deg);
 }
 
 .account-pill:hover,
@@ -887,6 +899,17 @@
   background: var(--scrim);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+}
+
+.settings-backdrop--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.22s ease, visibility 0s;
 }
 
 .settings-modal {
@@ -899,6 +922,30 @@
   border-radius: var(--radius-card);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
   overflow: hidden;
+  opacity: 0;
+  transform: scale(0.95) translateY(10px);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.settings-modal--open {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-backdrop,
+  .settings-backdrop--open,
+  .settings-modal,
+  .settings-modal--open,
+  .account-pill svg,
+  .account-pill--open svg {
+    transition: none;
+  }
+}
+
+.settings-modal__header .btn-icon:hover svg,
+.drawer__actions .btn-icon:hover svg {
+  transform: rotate(90deg);
 }
 
 .settings-modal__header {

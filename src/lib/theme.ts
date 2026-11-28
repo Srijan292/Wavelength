@@ -3,7 +3,6 @@ import { readStored, writeStored } from "./storage";
 export type ThemeChoice = "system" | "dark" | "light";
 export type ResolvedTheme = "dark" | "light";
 export type AccentName =
-  | "violet"
   | "emerald"
   | "cyan"
   | "coral"
@@ -31,8 +30,8 @@ export interface ThemeSettings {
 
 export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   theme: "dark",
-  accent: "violet",
-  customColor: "#8b5cf6",
+  accent: "emerald",
+  customColor: "#10b981",
   corners: "balanced",
   density: "comfortable",
   glow: "subtle",
@@ -54,7 +53,6 @@ export const ACCENTS: {
   darkSwatch: string;
   lightSwatch: string;
 }[] = [
-  { value: "violet", label: "Violet", darkSwatch: "#8b5cf6", lightSwatch: "#6d28d9" },
   { value: "emerald", label: "Emerald", darkSwatch: "#10b981", lightSwatch: "#059669" },
   { value: "cyan", label: "Aqua", darkSwatch: "#06b6d4", lightSwatch: "#0284c7" },
   { value: "coral", label: "Coral", darkSwatch: "#f43f5e", lightSwatch: "#e11d48" },

@@ -13,15 +13,15 @@
   --danger: #ff4d6d;
   --scrim: rgba(4, 5, 10, 0.72);
 
-  /* Default accent: Electric Violet + Sky */
-  --accent: #8b5cf6;
-  --accent-2: #38bdf8;
-  --accent-strong: #a78bfa;
-  --accent-text: #c4b5fd;
-  --on-accent: #ffffff;
-  --accent-glow: rgba(139, 92, 246, 0.30);
-  --bg-glow-1: rgba(139, 92, 246, 0.11);
-  --bg-glow-2: rgba(56, 189, 248, 0.08);
+  /* Default accent: Emerald + Teal */
+  --accent: #10b981;
+  --accent-2: #2dd4bf;
+  --accent-strong: #34d399;
+  --accent-text: #6ee7b7;
+  --on-accent: #041c13;
+  --accent-glow: rgba(16, 185, 129, 0.30);
+  --bg-glow-1: rgba(16, 185, 129, 0.10);
+  --bg-glow-2: rgba(45, 212, 191, 0.08);
 }
 
 :root[data-theme="light"] {
@@ -38,28 +38,7 @@
   --danger: #dc2646;
   --scrim: rgba(18, 19, 26, 0.42);
 
-  /* Default accent in light mode: Deep Violet + Azure */
-  --accent: #6d28d9;
-  --accent-2: #0284c7;
-  --accent-strong: #5b21b6;
-  --accent-text: #5b21b6;
-  --on-accent: #ffffff;
-  --accent-glow: rgba(109, 40, 217, 0.22);
-  --bg-glow-1: rgba(109, 40, 217, 0.07);
-  --bg-glow-2: rgba(2, 132, 199, 0.06);
-}
-
-:root[data-accent="emerald"] {
-  --accent: #10b981;
-  --accent-2: #2dd4bf;
-  --accent-strong: #34d399;
-  --accent-text: #6ee7b7;
-  --on-accent: #041c13;
-  --accent-glow: rgba(16, 185, 129, 0.30);
-  --bg-glow-1: rgba(16, 185, 129, 0.10);
-  --bg-glow-2: rgba(45, 212, 191, 0.08);
-}
-:root[data-theme="light"][data-accent="emerald"] {
+  /* Default accent in light mode: Emerald + Teal */
   --accent: #059669;
   --accent-2: #0d9488;
   --accent-strong: #047857;
@@ -326,11 +305,20 @@ button:disabled {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-icon:hover:not(:disabled) {
   background: var(--border);
+  transform: scale(1.06);
+}
+
+.btn-icon:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.btn-icon svg {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-icon--primary {
@@ -475,7 +463,7 @@ button:disabled {
 .swatch--custom {
   position: relative;
   overflow: hidden;
-  background: conic-gradient(#f43f5e, #f59e0b, #10b981, #06b6d4, #8b5cf6, #f43f5e);
+  background: conic-gradient(#f43f5e, #f59e0b, #c8ff00, #10b981, #06b6d4, #f43f5e);
 }
 
 .swatch--custom input[type="color"] {
