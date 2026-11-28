@@ -114,9 +114,13 @@
 
 /* Theme-independent tokens. Kept in a plain :root so the mobile override below wins. */
 :root {
-  --radius: 10px;
+  --radius: 12px;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --player-h: 92px;
+  --player-h: 96px;
+  --glass-bg: rgba(19, 23, 34, 0.72);
+  --glass-bg-light: rgba(255, 252, 245, 0.72);
+  --transition-fast: 0.14s ease;
+  --transition-med: 0.22s ease;
 }
 
 @media (max-width: 640px) {
@@ -139,8 +143,9 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 70% 45% at 15% -5%, var(--bg-glow-1), transparent 65%),
-    radial-gradient(ellipse 60% 40% at 88% 0%, var(--bg-glow-2), transparent 60%);
+    radial-gradient(ellipse 80% 55% at 10% -10%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 90% 5%, var(--bg-glow-2), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, var(--bg-glow-1), transparent 65%);
   background-attachment: fixed;
   color: var(--text);
   font-family: var(--font);
@@ -188,17 +193,18 @@ button:disabled {
   color: var(--on-accent);
   border: none;
   border-radius: var(--radius);
-  padding: 10px 18px;
+  padding: 11px 22px;
   font-size: 14px;
   font-weight: 700;
-  box-shadow: 0 4px 16px var(--accent-glow);
-  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  transition: transform var(--transition-fast), filter var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 22px var(--accent-glow);
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px var(--accent-glow);
 }
 
 .btn-primary--wide {
@@ -244,14 +250,16 @@ button:disabled {
 .btn-icon--primary {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   color: var(--on-accent);
-  width: 42px;
-  height: 42px;
-  box-shadow: 0 4px 16px var(--accent-glow);
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
 }
 
 .btn-icon--primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--accent-strong), var(--accent-2));
-  transform: scale(1.05);
+  filter: brightness(1.08);
+  transform: scale(1.07);
+  box-shadow: 0 6px 28px var(--accent-glow);
 }
 
 .btn-icon--toggled {
@@ -277,9 +285,11 @@ button:disabled {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 10px 12px;
+  padding: 11px 14px;
   font-size: 14px;
   color: var(--text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .field input:focus-visible {

@@ -8,7 +8,18 @@
 
 .auth-card {
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
+  background: var(--glass-bg, rgba(19, 23, 34, 0.75));
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 36px 36px 32px;
+  box-shadow: 0 16px 64px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border);
+}
+
+:root[data-theme="light"] .auth-card {
+  background: var(--glass-bg-light, rgba(255, 252, 245, 0.82));
 }
 
 .auth-brand svg {
@@ -26,10 +37,15 @@
 }
 
 .auth-title {
-  font-size: 30px;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   text-wrap: balance;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--text) 40%, var(--accent-text));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .auth-subtitle {
@@ -40,9 +56,10 @@
 
 .auth-demo {
   margin-top: 20px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
   color: var(--muted);
   font-size: 13px;
 }
@@ -68,6 +85,7 @@
 .auth-tab.active {
   color: var(--text);
   border-bottom-color: var(--accent);
+  font-weight: 600;
 }
 
 .auth-form {

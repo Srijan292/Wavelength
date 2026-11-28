@@ -3,6 +3,7 @@ import type { Song, SongPatch } from "../../lib/backend";
 import { useFavorites } from "../../context/FavoritesContext";
 import { formatDuration } from "../../lib/format";
 import { HeartIcon, PauseIcon, PlayIcon } from "../icons";
+import { Cover } from "../Cover";
 
 interface SongRowProps {
   song: Song;
@@ -169,6 +170,10 @@ export function SongRow({
           {showPause ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
         </span>
       </button>
+
+      <div className="song-row__thumb">
+        <Cover seed={song.id} title={song.title} thumbnailPath={song.thumbnail_path} size={40} />
+      </div>
 
       <div className="song-row__meta">
         <span className="song-row__title">{song.title}</span>
