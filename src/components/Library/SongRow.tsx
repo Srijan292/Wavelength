@@ -1,6 +1,8 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { Song, SongPatch } from "../../lib/backend";
 import { useFavorites } from "../../context/FavoritesContext";
+import { usePlaylists } from "../../context/PlaylistsContext";
+import { useToast } from "../../context/ToastContext";
 import { formatDuration } from "../../lib/format";
 import { HeartIcon, PauseIcon, PlayIcon } from "../icons";
 import { Cover } from "../Cover";
@@ -16,6 +18,7 @@ interface SongRowProps {
   onDelete: () => void;
   onRename: (patch: SongPatch) => Promise<unknown>;
   onUploadCover: (file: File) => Promise<unknown>;
+  onRemoveFromPlaylist?: () => void;
 }
 
 export function SongRow({
@@ -29,16 +32,67 @@ export function SongRow({
   onDelete,
   onRename,
   onUploadCover,
+  onRemoveFromPlaylist,
 }: SongRowProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { playlists, addSongToPlaylist, removeSongFromPlaylist, createPlaylist } = usePlaylists();
+  const notify = useToast();
   const favorite = isFavorite(song.id);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const pickerRef = useRef<HTMLDivElement>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [newPlName, setNewPlName] = useState("");
   const [title, setTitle] = useState(song.title);
   const [artist, setArtist] = useState(song.artist ?? "");
   const [genre, setGenre] = useState(song.genre ?? "");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (!pickerRef.current?.contains(e.target as Node)) setPickerOpen(false);
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPickerOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [pickerOpen]);
+
+  async function togglePlaylistMembership(playlistId: string, name: string, inPlaylist: boolean) {
+    try {
+      if (inPlaylist) {
+        await removeSongFromPlaylist(playlistId, song.id);
+        notify(`Removed from "${name}"`);
+      } else {
+        await addSongToPlaylist(playlistId, song.id);
+        notify(`Added to "${name}"`);
+      }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not update playlist.");
+    }
+  }
+
+  async function handleQuickCreatePlaylist(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = newPlName.trim();
+    if (!trimmed) return;
+    try {
+      const created = await createPlaylist(trimmed);
+      await addSongToPlaylist(created.id, song.id);
+      setNewPlName("");
+      setPickerOpen(false);
+      notify(`Added to "${created.name}"`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Could not create playlist.");
+    }
+  }
 
   function startEditing() {
     setTitle(song.title);
@@ -209,6 +263,64 @@ export function SongRow({
         <button type="button" className="btn-text" onClick={onQueue}>
           Queue
         </button>
+        <div className="playlist-picker" ref={pickerRef}>
+          <button
+            type="button"
+            className="btn-text"
+            aria-expanded={pickerOpen}
+            onClick={() => setPickerOpen((v) => !v)}
+          >
+            + Playlist
+          </button>
+          {pickerOpen && (
+            <div className="playlist-picker__menu" role="dialog" aria-label="Add to playlist">
+              <div className="playlist-picker__title">Add to playlist</div>
+              {playlists.length > 0 && (
+                <div className="playlist-picker__list">
+                  {playlists.map((pl) => {
+                    const inPl = pl.songIds.includes(song.id);
+                    return (
+                      <button
+                        key={pl.id}
+                        type="button"
+                        className={
+                          inPl
+                            ? "playlist-picker__item playlist-picker__item--on"
+                            : "playlist-picker__item"
+                        }
+                        onClick={() => void togglePlaylistMembership(pl.id, pl.name, inPl)}
+                      >
+                        <span className="playlist-picker__check">{inPl ? "✓" : "+"}</span>
+                        <span className="playlist-picker__name">{pl.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <form className="playlist-picker__form" onSubmit={(e) => void handleQuickCreatePlaylist(e)}>
+                <input
+                  type="text"
+                  value={newPlName}
+                  onChange={(e) => setNewPlName(e.target.value)}
+                  placeholder="New playlist…"
+                  aria-label="New playlist name"
+                />
+                <button type="submit" className="btn-text" disabled={!newPlName.trim()}>
+                  Create
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+        {onRemoveFromPlaylist && (
+          <button
+            type="button"
+            className="btn-text btn-text--danger"
+            onClick={onRemoveFromPlaylist}
+          >
+            Remove
+          </button>
+        )}
         <button type="button" className="btn-text" onClick={startEditing}>
           Edit
         </button>

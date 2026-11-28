@@ -26,4 +26,4 @@ function chooseBackend(): Backend {
 }
 
 export const backend: Backend = chooseBackend();
-export type { Backend, Song, SongPatch, AppUser, AuthResult } from "./types";
+export type { Backend, Song, SongPatch, Playlist, AppUser, AuthResult } from "./types";

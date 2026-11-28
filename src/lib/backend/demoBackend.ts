@@ -1,4 +1,4 @@
-import type { AppUser, Backend, Song } from "./types";
+import type { AppUser, Backend, Playlist, Song } from "./types";
 import { synthesizeDemoTracks } from "./demoAudio";
 import { titleFromFileName } from "../audioMeta";
 
@@ -15,6 +15,7 @@ export function createDemoBackend(): Backend {
   const urlBySongId = new Map<string, string>();
   const thumbUrlByPath = new Map<string, string>();
   const favorites = new Set<string>();
+  let playlists: Playlist[] = [];
   const listeners = new Set<(user: AppUser | null) => void>();
 
   function emit() {
@@ -111,6 +112,10 @@ export function createDemoBackend(): Backend {
     async removeSong(song) {
       songs = songs.filter((s) => s.id !== song.id);
       favorites.delete(song.id);
+      playlists = playlists.map((p) => ({
+        ...p,
+        songIds: p.songIds.filter((id) => id !== song.id),
+      }));
       const url = urlBySongId.get(song.id);
       if (url) URL.revokeObjectURL(url);
       urlBySongId.delete(song.id);
@@ -152,6 +157,54 @@ export function createDemoBackend(): Backend {
     async setFavorite(songId, favorite) {
       if (favorite) favorites.add(songId);
       else favorites.delete(songId);
+    },
+
+    async listPlaylists() {
+      return playlists.map((p) => ({ ...p, songIds: [...p.songIds] }));
+    },
+
+    async createPlaylist(name) {
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error("A playlist needs a name.");
+      const playlist: Playlist = {
+        id: crypto.randomUUID(),
+        user_id: DEMO_USER_ID,
+        name: trimmed,
+        created_at: new Date().toISOString(),
+        songIds: [],
+      };
+      playlists = [playlist, ...playlists];
+      return { ...playlist, songIds: [] };
+    },
+
+    async renamePlaylist(id, name) {
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error("A playlist needs a name.");
+      const existing = playlists.find((p) => p.id === id);
+      if (!existing) throw new Error("Playlist not found.");
+      const updated = { ...existing, name: trimmed };
+      playlists = playlists.map((p) => (p.id === id ? updated : p));
+      return { ...updated, songIds: [...updated.songIds] };
+    },
+
+    async deletePlaylist(id) {
+      playlists = playlists.filter((p) => p.id !== id);
+    },
+
+    async addSongToPlaylist(playlistId, songId) {
+      playlists = playlists.map((p) =>
+        p.id === playlistId && !p.songIds.includes(songId)
+          ? { ...p, songIds: [...p.songIds, songId] }
+          : p
+      );
+    },
+
+    async removeSongFromPlaylist(playlistId, songId) {
+      playlists = playlists.map((p) =>
+        p.id === playlistId
+          ? { ...p, songIds: p.songIds.filter((id) => id !== songId) }
+          : p
+      );
     },
   };
 }

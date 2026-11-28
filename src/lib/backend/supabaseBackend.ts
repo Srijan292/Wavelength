@@ -3,6 +3,7 @@ import type {
   AppUser,
   AuthResult,
   Backend,
+  Playlist,
   Song,
   SongPatch,
 } from "./types";
@@ -205,6 +206,99 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
           .eq("song_id", songId);
         if (error) throw new Error(error.message);
       }
+    },
+
+    async listPlaylists(): Promise<Playlist[]> {
+      const { data, error } = await supabase
+        .from("playlists")
+        .select("id, user_id, name, created_at, playlist_songs(song_id, position, added_at)")
+        .order("created_at", { ascending: false });
+      if (error) throw new Error(error.message);
+
+      type Row = {
+        id: string;
+        user_id: string;
+        name: string;
+        created_at: string;
+        playlist_songs: { song_id: string; position: number; added_at: string }[] | null;
+      };
+
+      return (data as Row[]).map((row) => ({
+        id: row.id,
+        user_id: row.user_id,
+        name: row.name,
+        created_at: row.created_at,
+        songIds: [...(row.playlist_songs ?? [])]
+          .sort((a, b) => a.position - b.position || a.added_at.localeCompare(b.added_at))
+          .map((item) => item.song_id),
+      }));
+    },
+
+    async createPlaylist(name: string): Promise<Playlist> {
+      const userId = await requireUserId();
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error("A playlist needs a name.");
+      const { data, error } = await supabase
+        .from("playlists")
+        .insert({ user_id: userId, name: trimmed })
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return { ...(data as Omit<Playlist, "songIds">), songIds: [] };
+    },
+
+    async renamePlaylist(id: string, name: string): Promise<Playlist> {
+      const trimmed = name.trim();
+      if (!trimmed) throw new Error("A playlist needs a name.");
+      const { data, error } = await supabase
+        .from("playlists")
+        .update({ name: trimmed })
+        .eq("id", id)
+        .select("id, user_id, name, created_at, playlist_songs(song_id, position, added_at)")
+        .single();
+      if (error) throw new Error(error.message);
+
+      const row = data as {
+        id: string;
+        user_id: string;
+        name: string;
+        created_at: string;
+        playlist_songs: { song_id: string; position: number; added_at: string }[] | null;
+      };
+
+      return {
+        id: row.id,
+        user_id: row.user_id,
+        name: row.name,
+        created_at: row.created_at,
+        songIds: [...(row.playlist_songs ?? [])]
+          .sort((a, b) => a.position - b.position || a.added_at.localeCompare(b.added_at))
+          .map((item) => item.song_id),
+      };
+    },
+
+    async deletePlaylist(id: string) {
+      const { error } = await supabase.from("playlists").delete().eq("id", id);
+      if (error) throw new Error(error.message);
+    },
+
+    async addSongToPlaylist(playlistId: string, songId: string) {
+      const { error } = await supabase
+        .from("playlist_songs")
+        .upsert(
+          { playlist_id: playlistId, song_id: songId, position: Math.floor(Date.now() / 1000) },
+          { onConflict: "playlist_id,song_id", ignoreDuplicates: true }
+        );
+      if (error) throw new Error(error.message);
+    },
+
+    async removeSongFromPlaylist(playlistId: string, songId: string) {
+      const { error } = await supabase
+        .from("playlist_songs")
+        .delete()
+        .eq("playlist_id", playlistId)
+        .eq("song_id", songId);
+      if (error) throw new Error(error.message);
     },
   };
 }

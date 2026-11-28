@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useLibrary } from "../../hooks/useLibrary";
 import { useUploader } from "../../hooks/useUploader";
 import { useFavorites } from "../../context/FavoritesContext";
+import { usePlaylists } from "../../context/PlaylistsContext";
 import { usePlayer } from "../../context/PlayerContext";
 import { useToast } from "../../context/ToastContext";
-import type { Song, SongPatch } from "../../lib/backend";
+import type { Playlist, Song, SongPatch } from "../../lib/backend";
 import { readStored, writeStored } from "../../lib/storage";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { UploadButton } from "./UploadButton";
@@ -82,6 +83,20 @@ export function Library() {
   const searchRef = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<ViewMode>(() => readStored<ViewMode>("view", "list", isViewMode));
   const { favorites } = useFavorites();
+  const {
+    playlists,
+    createPlaylist,
+    renamePlaylist,
+    deletePlaylist,
+    removeSongFromPlaylist,
+    forgetSongFromPlaylists,
+  } = usePlaylists();
+  const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
+  const [creatingPlaylist, setCreatingPlaylist] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState("");
+  const [renamingPlaylist, setRenamingPlaylist] = useState(false);
+  const [renamePlaylistName, setRenamePlaylistName] = useState("");
+  const [pendingDeletePlaylist, setPendingDeletePlaylist] = useState<Playlist | null>(null);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -96,15 +111,28 @@ export function Library() {
   const dragDepth = useRef(0);
   const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer.types).includes("Files");
 
+  const activePlaylist = useMemo(
+    () => playlists.find((p) => p.id === activePlaylistId) ?? null,
+    [playlists, activePlaylistId]
+  );
+
+  const scopedSongs = useMemo(() => {
+    if (!activePlaylist) return songs;
+    const byId = new Map(songs.map((s) => [s.id, s]));
+    return activePlaylist.songIds
+      .map((id) => byId.get(id))
+      .filter((s): s is Song => s !== undefined);
+  }, [songs, activePlaylist]);
+
   const visibleSongs = useMemo(
     () =>
-      sortSongs(songs, sortKey).filter(
+      sortSongs(scopedSongs, sortKey).filter(
         (song) => (!onlyFavorites || favorites.has(song.id)) && matchesQuery(song, query)
       ),
-    [songs, sortKey, query, onlyFavorites, favorites]
+    [scopedSongs, sortKey, query, onlyFavorites, favorites]
   );
   const isFiltering = query.trim().length > 0 || onlyFavorites;
-  const favoriteCount = songs.filter((song) => favorites.has(song.id)).length;
+  const favoriteCount = scopedSongs.filter((song) => favorites.has(song.id)).length;
 
   // "/" jumps to the search box, as on most sites.
   useEffect(() => {
@@ -149,10 +177,56 @@ export function Library() {
     try {
       await remove(song);
       forgetSong(song.id);
+      forgetSongFromPlaylists(song.id);
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : `Couldn't delete "${song.title}".`
       );
+    }
+  }
+
+  async function handleCreatePlaylist(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = newPlaylistName.trim();
+    if (!trimmed) return;
+    setActionError(null);
+    try {
+      const created = await createPlaylist(trimmed);
+      setNewPlaylistName("");
+      setCreatingPlaylist(false);
+      setActivePlaylistId(created.id);
+      notify(`Created "${created.name}"`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Couldn't create playlist.");
+    }
+  }
+
+  async function handleRenamePlaylist(e: FormEvent) {
+    e.preventDefault();
+    if (!activePlaylist) return;
+    const trimmed = renamePlaylistName.trim();
+    if (!trimmed) return;
+    setActionError(null);
+    try {
+      await renamePlaylist(activePlaylist.id, trimmed);
+      setRenamingPlaylist(false);
+      notify("Playlist renamed");
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Couldn't rename playlist.");
+    }
+  }
+
+  async function confirmDeletePlaylist() {
+    const pl = pendingDeletePlaylist;
+    if (!pl) return;
+    setPendingDeletePlaylist(null);
+    setActionError(null);
+    try {
+      await deletePlaylist(pl.id);
+      if (activePlaylistId === pl.id) setActivePlaylistId(null);
+      notify(`Deleted "${pl.name}"`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Couldn't delete playlist.");
     }
   }
 
@@ -215,7 +289,7 @@ export function Library() {
     >
       <header className="library__header">
         <div className="library__heading">
-          <h2 id="library-heading">Your library</h2>
+          <h2 id="library-heading">{activePlaylist ? activePlaylist.name : "Your library"}</h2>
           {!loading && <span className="library__count">{countLabel}</span>}
         </div>
         <UploadButton
@@ -226,6 +300,127 @@ export function Library() {
           onFiles={(files) => void startUpload(files)}
         />
       </header>
+
+      {!loading && (
+        <div className="playlist-strip" role="tablist" aria-label="Playlists">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!activePlaylist}
+            className={!activePlaylist ? "chip chip--on" : "chip"}
+            onClick={() => {
+              setActivePlaylistId(null);
+              setRenamingPlaylist(false);
+            }}
+          >
+            All songs · {songs.length}
+          </button>
+          {playlists.map((pl) => (
+            <button
+              key={pl.id}
+              type="button"
+              role="tab"
+              aria-selected={activePlaylist?.id === pl.id}
+              className={activePlaylist?.id === pl.id ? "chip chip--on" : "chip"}
+              onClick={() => {
+                setActivePlaylistId(pl.id);
+                setRenamingPlaylist(false);
+              }}
+            >
+              {pl.name} · {pl.songIds.length}
+            </button>
+          ))}
+          {creatingPlaylist ? (
+            <form className="playlist-create" onSubmit={(e) => void handleCreatePlaylist(e)}>
+              <input
+                type="text"
+                value={newPlaylistName}
+                onChange={(e) => setNewPlaylistName(e.target.value)}
+                placeholder="Playlist name…"
+                aria-label="Playlist name"
+                autoFocus
+              />
+              <button type="submit" className="btn-text" disabled={!newPlaylistName.trim()}>
+                Create
+              </button>
+              <button
+                type="button"
+                className="btn-text"
+                onClick={() => {
+                  setCreatingPlaylist(false);
+                  setNewPlaylistName("");
+                }}
+              >
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <button
+              type="button"
+              className="chip"
+              onClick={() => setCreatingPlaylist(true)}
+            >
+              + New playlist
+            </button>
+          )}
+        </div>
+      )}
+
+      {activePlaylist && (
+        <div className="playlist-banner">
+          {renamingPlaylist ? (
+            <form className="playlist-create" onSubmit={(e) => void handleRenamePlaylist(e)}>
+              <input
+                type="text"
+                value={renamePlaylistName}
+                onChange={(e) => setRenamePlaylistName(e.target.value)}
+                aria-label="Rename playlist"
+                autoFocus
+              />
+              <button type="submit" className="btn-text" disabled={!renamePlaylistName.trim()}>
+                Save
+              </button>
+              <button
+                type="button"
+                className="btn-text"
+                onClick={() => setRenamingPlaylist(false)}
+              >
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <>
+              <div className="playlist-banner__actions">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={visibleSongs.length === 0}
+                  onClick={() => playQueue(visibleSongs, 0)}
+                >
+                  Play playlist
+                </button>
+                <button
+                  type="button"
+                  className="btn-text"
+                  onClick={() => {
+                    setRenamePlaylistName(activePlaylist.name);
+                    setRenamingPlaylist(true);
+                  }}
+                >
+                  Rename
+                </button>
+                <button
+                  type="button"
+                  className="btn-text btn-text--danger"
+                  onClick={() => setPendingDeletePlaylist(activePlaylist)}
+                >
+                  Delete playlist
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {!loading && songs.length > 0 && (
         <div className="library__tools">
@@ -285,6 +480,11 @@ export function Library() {
         <p className="library__empty">
           Your library is empty. Upload a song, or drop audio files here, to
           start listening.
+        </p>
+      ) : activePlaylist && scopedSongs.length === 0 ? (
+        <p className="library__empty">
+          This playlist is empty. Click <strong>+ Playlist</strong> on any song in
+          All songs to add tracks here.
         </p>
       ) : visibleSongs.length === 0 ? (
         <div className="library__empty">
@@ -352,6 +552,14 @@ export function Library() {
                   onDelete={() => setPendingDelete(song)}
                   onRename={(patch) => handleRename(song, patch)}
                   onUploadCover={(file) => handleUploadCover(song, file)}
+                  onRemoveFromPlaylist={
+                    activePlaylist
+                      ? () =>
+                          void removeSongFromPlaylist(activePlaylist.id, song.id).then(() =>
+                            notify(`Removed from "${activePlaylist.name}"`)
+                          )
+                      : undefined
+                  }
                 />
               ))}
             </div>
@@ -376,6 +584,19 @@ export function Library() {
         confirmLabel="Delete"
         onConfirm={() => void confirmDelete()}
         onCancel={() => setPendingDelete(null)}
+      />
+
+      <ConfirmDialog
+        open={pendingDeletePlaylist !== null}
+        title="Delete this playlist?"
+        message={
+          pendingDeletePlaylist
+            ? `“${pendingDeletePlaylist.name}” will be deleted. Your songs will stay in your library.`
+            : ""
+        }
+        confirmLabel="Delete"
+        onConfirm={() => void confirmDeletePlaylist()}
+        onCancel={() => setPendingDeletePlaylist(null)}
       />
     </section>
   );

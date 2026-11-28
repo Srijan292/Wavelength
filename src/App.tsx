@@ -10,6 +10,7 @@ import { PlayerBar, type PanelName } from "./components/Player/PlayerBar";
 import { QueuePanel } from "./components/Player/QueuePanel";
 import { ThemeProvider } from "./context/ThemeContext";
 import { FavoritesProvider } from "./context/FavoritesContext";
+import { PlaylistsProvider } from "./context/PlaylistsContext";
 import { ToastProvider } from "./context/ToastContext";
 
 function SignedInApp() {
@@ -24,6 +25,7 @@ function SignedInApp() {
   return (
     <ToastProvider>
     <FavoritesProvider>
+    <PlaylistsProvider>
     <PlayerProvider>
       <AppShell>
         <NowPlaying />
@@ -33,6 +35,7 @@ function SignedInApp() {
       <EqualizerPanel open={panel === "eq"} onClose={closePanel} />
       <PlayerBar panel={panel} onTogglePanel={togglePanel} />
     </PlayerProvider>
+    </PlaylistsProvider>
     </FavoritesProvider>
     </ToastProvider>
   );

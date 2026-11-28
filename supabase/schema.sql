@@ -109,6 +109,98 @@ create policy "Users can delete their own favorites"
   using (auth.uid() = user_id);
 
 -- ─────────────────────────────────────────────────────────
+-- 2b. Playlists & Playlist Songs tables
+-- ─────────────────────────────────────────────────────────
+create table if not exists public.playlists (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  name text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.playlists drop constraint if exists playlists_name_length;
+alter table public.playlists add constraint playlists_name_length
+  check (char_length(btrim(name)) between 1 and 120);
+
+create index if not exists playlists_user_id_idx on public.playlists (user_id);
+
+alter table public.playlists enable row level security;
+
+drop policy if exists "Users can view their own playlists" on public.playlists;
+create policy "Users can view their own playlists"
+  on public.playlists for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert their own playlists" on public.playlists;
+create policy "Users can insert their own playlists"
+  on public.playlists for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their own playlists" on public.playlists;
+create policy "Users can update their own playlists"
+  on public.playlists for update
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their own playlists" on public.playlists;
+create policy "Users can delete their own playlists"
+  on public.playlists for delete
+  to authenticated
+  using (auth.uid() = user_id);
+
+create table if not exists public.playlist_songs (
+  playlist_id uuid not null references public.playlists (id) on delete cascade,
+  song_id uuid not null references public.songs (id) on delete cascade,
+  position integer not null default 0,
+  added_at timestamptz not null default now(),
+  primary key (playlist_id, song_id)
+);
+
+create index if not exists playlist_songs_playlist_id_idx on public.playlist_songs (playlist_id);
+
+alter table public.playlist_songs enable row level security;
+
+drop policy if exists "Users can view their own playlist songs" on public.playlist_songs;
+create policy "Users can view their own playlist songs"
+  on public.playlist_songs for select
+  to authenticated
+  using (
+    exists (
+      select 1 from public.playlists p
+      where p.id = playlist_id and p.user_id = auth.uid()
+    )
+  );
+
+drop policy if exists "Users can insert their own playlist songs" on public.playlist_songs;
+create policy "Users can insert their own playlist songs"
+  on public.playlist_songs for insert
+  to authenticated
+  with check (
+    exists (
+      select 1 from public.playlists p
+      where p.id = playlist_id and p.user_id = auth.uid()
+    )
+    and exists (
+      select 1 from public.songs s
+      where s.id = song_id and s.user_id = auth.uid()
+    )
+  );
+
+drop policy if exists "Users can delete their own playlist songs" on public.playlist_songs;
+create policy "Users can delete their own playlist songs"
+  on public.playlist_songs for delete
+  to authenticated
+  using (
+    exists (
+      select 1 from public.playlists p
+      where p.id = playlist_id and p.user_id = auth.uid()
+    )
+  );
+
+-- ─────────────────────────────────────────────────────────
 -- 3. Storage buckets & limits
 --    "songs" is private (50 MB max audio).
 --    "thumbnails" is public-read (1 MB max cover art).

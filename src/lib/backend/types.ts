@@ -13,6 +13,14 @@ export interface Song {
 
 export type SongPatch = Partial<Pick<Song, "title" | "artist" | "album" | "genre">>;
 
+export interface Playlist {
+  id: string;
+  user_id: string;
+  name: string;
+  created_at: string;
+  songIds: string[];
+}
+
 export interface AppUser {
   id: string;
   email: string;
@@ -48,4 +56,10 @@ export interface Backend {
   getThumbnailUrl(thumbnailPath: string | null): string | null;
   listFavorites(): Promise<string[]>;
   setFavorite(songId: string, favorite: boolean): Promise<void>;
+  listPlaylists(): Promise<Playlist[]>;
+  createPlaylist(name: string): Promise<Playlist>;
+  renamePlaylist(id: string, name: string): Promise<Playlist>;
+  deletePlaylist(id: string): Promise<void>;
+  addSongToPlaylist(playlistId: string, songId: string): Promise<void>;
+  removeSongFromPlaylist(playlistId: string, songId: string): Promise<void>;
 }
