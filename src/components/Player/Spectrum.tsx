@@ -16,10 +16,11 @@ export function Spectrum() {
   const { isPlaying, getAnalyser } = usePlayer();
   // Colors are read from CSS once per effect run, so a theme or accent change
   // must re-run it.
-  const { resolved, accent, customColor } = useTheme();
+  const { resolved, accent, customColor, spectrum } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (spectrum === "off") return;
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
@@ -56,6 +57,7 @@ export function Spectrum() {
         anyActive = anyActive || active;
 
         const barHeight = Math.max(MIN_BAR_HEIGHT, levels[i] * height);
+        const y = spectrum === "mirror" ? (height - barHeight) / 2 : height - barHeight;
         context.fillStyle = active ? activeFill : idleColor;
         if (active && isDark) {
           context.shadowColor = activeStart;
@@ -66,7 +68,7 @@ export function Spectrum() {
         context.beginPath();
         context.roundRect(
           i * (BAR_WIDTH + BAR_GAP),
-          height - barHeight,
+          y,
           BAR_WIDTH,
           barHeight,
           2
@@ -139,7 +141,8 @@ export function Spectrum() {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [isPlaying, getAnalyser, resolved, accent, customColor]);
+  }, [isPlaying, getAnalyser, resolved, accent, customColor, spectrum]);
 
+  if (spectrum === "off") return null;
   return <canvas ref={canvasRef} className="spectrum" aria-hidden="true" />;
 }

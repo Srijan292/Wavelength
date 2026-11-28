@@ -13,6 +13,9 @@ export type AccentName =
 export type CornerStyle = "sharp" | "balanced" | "rounded";
 export type DensityStyle = "comfortable" | "compact";
 export type GlowStyle = "subtle" | "vibrant" | "off";
+export type FontChoice = "sans" | "system" | "mono";
+export type ScaleChoice = "sm" | "md" | "lg";
+export type SpectrumStyle = "bars" | "mirror" | "off";
 
 export interface ThemeSettings {
   theme: ThemeChoice;
@@ -21,7 +24,22 @@ export interface ThemeSettings {
   corners: CornerStyle;
   density: DensityStyle;
   glow: GlowStyle;
+  font: FontChoice;
+  scale: ScaleChoice;
+  spectrum: SpectrumStyle;
 }
+
+export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
+  theme: "dark",
+  accent: "violet",
+  customColor: "#8b5cf6",
+  corners: "balanced",
+  density: "comfortable",
+  glow: "subtle",
+  font: "sans",
+  scale: "md",
+  spectrum: "bars",
+};
 
 export const THEME_CHOICES: { value: ThemeChoice; label: string }[] = [
   { value: "system", label: "System" },
@@ -61,6 +79,24 @@ export const GLOW_CHOICES: { value: GlowStyle; label: string }[] = [
   { value: "off", label: "Off" },
 ];
 
+export const FONT_CHOICES: { value: FontChoice; label: string }[] = [
+  { value: "sans", label: "IBM Plex" },
+  { value: "system", label: "System" },
+  { value: "mono", label: "Mono" },
+];
+
+export const SCALE_CHOICES: { value: ScaleChoice; label: string }[] = [
+  { value: "sm", label: "Small" },
+  { value: "md", label: "Default" },
+  { value: "lg", label: "Large" },
+];
+
+export const SPECTRUM_CHOICES: { value: SpectrumStyle; label: string }[] = [
+  { value: "bars", label: "Bars" },
+  { value: "mirror", label: "Mirrored" },
+  { value: "off", label: "Hidden" },
+];
+
 const isThemeChoice = (v: unknown): v is ThemeChoice =>
   v === "system" || v === "dark" || v === "light";
 const isAccent = (v: unknown): v is AccentName =>
@@ -73,6 +109,12 @@ const isDensityStyle = (v: unknown): v is DensityStyle =>
   v === "comfortable" || v === "compact";
 const isGlowStyle = (v: unknown): v is GlowStyle =>
   v === "subtle" || v === "vibrant" || v === "off";
+const isFontChoice = (v: unknown): v is FontChoice =>
+  v === "sans" || v === "system" || v === "mono";
+const isScaleChoice = (v: unknown): v is ScaleChoice =>
+  v === "sm" || v === "md" || v === "lg";
+const isSpectrumStyle = (v: unknown): v is SpectrumStyle =>
+  v === "bars" || v === "mirror" || v === "off";
 
 function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace("#", "");
@@ -119,7 +161,6 @@ function applyCustomAccentVars(hex: string, resolved: ResolvedTheme): void {
   const [r, g, b] = rgb;
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
-  // Harmonious secondary stop: rotate channels subtly & brighten
   const partner: [number, number, number] = [
     Math.min(255, Math.round(g * 0.55 + 90)),
     Math.min(255, Math.round(b * 0.65 + 80)),
@@ -169,6 +210,8 @@ export function applyTheme(settings: ThemeSettings): ResolvedTheme {
   root.dataset.corners = settings.corners;
   root.dataset.density = settings.density;
   root.dataset.glow = settings.glow;
+  root.dataset.font = settings.font;
+  root.dataset.scale = settings.scale;
 
   if (settings.accent === "custom") {
     applyCustomAccentVars(settings.customColor, resolved);
@@ -180,12 +223,15 @@ export function applyTheme(settings: ThemeSettings): ResolvedTheme {
 
 export function loadThemeSettings(): ThemeSettings {
   return {
-    theme: readStored<ThemeChoice>("theme", "dark", isThemeChoice),
-    accent: readStored<AccentName>("accent", "violet", isAccent),
-    customColor: readStored<string>("customColor", "#8b5cf6", isHexColor),
-    corners: readStored<CornerStyle>("corners", "balanced", isCornerStyle),
-    density: readStored<DensityStyle>("density", "comfortable", isDensityStyle),
-    glow: readStored<GlowStyle>("glow", "subtle", isGlowStyle),
+    theme: readStored<ThemeChoice>("theme", DEFAULT_THEME_SETTINGS.theme, isThemeChoice),
+    accent: readStored<AccentName>("accent", DEFAULT_THEME_SETTINGS.accent, isAccent),
+    customColor: readStored<string>("customColor", DEFAULT_THEME_SETTINGS.customColor, isHexColor),
+    corners: readStored<CornerStyle>("corners", DEFAULT_THEME_SETTINGS.corners, isCornerStyle),
+    density: readStored<DensityStyle>("density", DEFAULT_THEME_SETTINGS.density, isDensityStyle),
+    glow: readStored<GlowStyle>("glow", DEFAULT_THEME_SETTINGS.glow, isGlowStyle),
+    font: readStored<FontChoice>("font", DEFAULT_THEME_SETTINGS.font, isFontChoice),
+    scale: readStored<ScaleChoice>("scale", DEFAULT_THEME_SETTINGS.scale, isScaleChoice),
+    spectrum: readStored<SpectrumStyle>("spectrum", DEFAULT_THEME_SETTINGS.spectrum, isSpectrumStyle),
   };
 }
 
@@ -196,4 +242,7 @@ export function saveThemeSettings(settings: ThemeSettings): void {
   writeStored("corners", settings.corners);
   writeStored("density", settings.density);
   writeStored("glow", settings.glow);
+  writeStored("font", settings.font);
+  writeStored("scale", settings.scale);
+  writeStored("spectrum", settings.spectrum);
 }

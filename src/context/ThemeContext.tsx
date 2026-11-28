@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  DEFAULT_THEME_SETTINGS,
   applyTheme,
   loadThemeSettings,
   resolveTheme,
@@ -15,8 +16,11 @@ import {
   type AccentName,
   type CornerStyle,
   type DensityStyle,
+  type FontChoice,
   type GlowStyle,
   type ResolvedTheme,
+  type ScaleChoice,
+  type SpectrumStyle,
   type ThemeChoice,
   type ThemeSettings,
 } from "../lib/theme";
@@ -28,6 +32,9 @@ interface ThemeContextValue {
   corners: CornerStyle;
   density: DensityStyle;
   glow: GlowStyle;
+  font: FontChoice;
+  scale: ScaleChoice;
+  spectrum: SpectrumStyle;
   /** What `theme` currently looks like: "system" resolved to dark or light. */
   resolved: ResolvedTheme;
   setTheme: (theme: ThemeChoice) => void;
@@ -36,6 +43,10 @@ interface ThemeContextValue {
   setCorners: (corners: CornerStyle) => void;
   setDensity: (density: DensityStyle) => void;
   setGlow: (glow: GlowStyle) => void;
+  setFont: (font: FontChoice) => void;
+  setScale: (scale: ScaleChoice) => void;
+  setSpectrum: (spectrum: SpectrumStyle) => void;
+  resetTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -62,30 +73,24 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const setTheme = useCallback(
-    (theme: ThemeChoice) => update({ theme }),
-    [update]
-  );
-  const setAccent = useCallback(
-    (accent: AccentName) => update({ accent }),
-    [update]
-  );
+  const setTheme = useCallback((theme: ThemeChoice) => update({ theme }), [update]);
+  const setAccent = useCallback((accent: AccentName) => update({ accent }), [update]);
   const setCustomColor = useCallback(
     (customColor: string) => update({ accent: "custom", customColor }),
     [update]
   );
-  const setCorners = useCallback(
-    (corners: CornerStyle) => update({ corners }),
-    [update]
-  );
-  const setDensity = useCallback(
-    (density: DensityStyle) => update({ density }),
-    [update]
-  );
-  const setGlow = useCallback(
-    (glow: GlowStyle) => update({ glow }),
-    [update]
-  );
+  const setCorners = useCallback((corners: CornerStyle) => update({ corners }), [update]);
+  const setDensity = useCallback((density: DensityStyle) => update({ density }), [update]);
+  const setGlow = useCallback((glow: GlowStyle) => update({ glow }), [update]);
+  const setFont = useCallback((font: FontChoice) => update({ font }), [update]);
+  const setScale = useCallback((scale: ScaleChoice) => update({ scale }), [update]);
+  const setSpectrum = useCallback((spectrum: SpectrumStyle) => update({ spectrum }), [update]);
+
+  const resetTheme = useCallback(() => {
+    setResolved(applyTheme(DEFAULT_THEME_SETTINGS));
+    setSettings(DEFAULT_THEME_SETTINGS);
+    saveThemeSettings(DEFAULT_THEME_SETTINGS);
+  }, []);
 
   // Follow the operating system while "System" is selected.
   useEffect(() => {
@@ -104,6 +109,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       corners: settings.corners,
       density: settings.density,
       glow: settings.glow,
+      font: settings.font,
+      scale: settings.scale,
+      spectrum: settings.spectrum,
       resolved,
       setTheme,
       setAccent,
@@ -111,6 +119,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setCorners,
       setDensity,
       setGlow,
+      setFont,
+      setScale,
+      setSpectrum,
+      resetTheme,
     }),
     [
       settings,
@@ -121,6 +133,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setCorners,
       setDensity,
       setGlow,
+      setFont,
+      setScale,
+      setSpectrum,
+      resetTheme,
     ]
   );
 
