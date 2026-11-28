@@ -8,38 +8,50 @@ export function NowPlaying() {
 
   if (!currentSong) {
     return (
-      <section className="stage stage--card stage--idle" aria-label="Welcome">
-        <div className="stage__hero">
-          <div className="stage__hero-badge">
-            <WaveMark size={18} />
-            <span>Wavelength Audio</span>
+      <aside className="stage stage--card stage--idle" aria-label="Now playing deck">
+        <div className="stage__deck">
+          <div className="stage__disc" aria-hidden="true">
+            <div className="stage__disc-ring" />
+            <div className="stage__disc-core">
+              <WaveMark size={28} />
+            </div>
           </div>
-          <h1 className="stage__hero-title">Your Sound, Elevated.</h1>
+          <div className="stage__hero-badge">
+            <span>Wavelength Deck</span>
+          </div>
+          <h1 className="stage__hero-title">Ready to Spin</h1>
           <p className="stage__hero-subtitle">
-            Lossless cloud streaming with 5-band studio equalization, real-time audio visualization, and instant sync.
+            Pick a track from your library or drop audio files anywhere to start listening.
           </p>
           <div className="stage__hero-chips">
-            <span className="hero-chip">✦ 5-Band Studio EQ</span>
-            <span className="hero-chip">✦ Real-time Visualizer</span>
-            <span className="hero-chip">✦ Supabase Cloud Storage</span>
+            <span className="hero-chip">5-Band EQ</span>
+            <span className="hero-chip">Live Spectrum</span>
+            <span className="hero-chip">Cloud Sync</span>
           </div>
         </div>
-      </section>
+      </aside>
     );
   }
 
   return (
-    <section className="stage stage--card stage--playing" aria-label="Now playing">
-      <div className="stage__head">
-        <Cover
-          seed={currentSong.id}
-          title={currentSong.title}
-          thumbnailPath={currentSong.thumbnail_path}
-          size={120}
-          className="stage__cover"
-        />
+    <aside className="stage stage--card stage--playing" aria-label="Now playing">
+      <div className="stage__playing-deck">
+        <div className="stage__playing-top">
+          <span className="stage__playing-badge">
+            <span className="stage__live-dot" aria-hidden="true" />
+            Now Playing
+          </span>
+        </div>
+        <div className="stage__art-wrap">
+          <Cover
+            seed={currentSong.id}
+            title={currentSong.title}
+            thumbnailPath={currentSong.thumbnail_path}
+            size="fluid"
+            className="stage__cover"
+          />
+        </div>
         <div className="stage__text">
-          <div className="stage__playing-badge">Now Playing</div>
           <h1 className="stage__title">{currentSong.title}</h1>
           <p className="stage__subtitle">
             {[currentSong.artist || "Unknown artist", currentSong.album].filter(Boolean).join(" · ")}
@@ -50,10 +62,10 @@ export function NowPlaying() {
             </div>
           )}
         </div>
+        <div className="stage__visualizer">
+          <Spectrum />
+        </div>
       </div>
-      <div className="stage__visualizer">
-        <Spectrum />
-      </div>
-    </section>
+    </aside>
   );
 }

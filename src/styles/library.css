@@ -64,54 +64,110 @@
 }
 
 .app-main {
-  max-width: 1140px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 24px 24px 64px;
+  padding: 24px 28px 64px;
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
 }
 
-/* ── Now playing stage ─────────────────────────────────── */
+/* ── Now playing stage (left sticky deck) ──────────────── */
 
 .stage {
   padding: 28px 0;
 }
 
 .stage--card {
+  position: sticky;
+  top: 84px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 32px 36px;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22);
-  margin-top: 12px;
-  position: relative;
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
   overflow: hidden;
 }
 
 .stage--idle {
   background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 7%, var(--surface)),
-    var(--surface) 60%,
+    160deg,
+    color-mix(in srgb, var(--accent) 8%, var(--surface)),
+    var(--surface) 55%,
     color-mix(in srgb, var(--accent-2) 6%, var(--surface))
   );
-  border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+
+.stage__deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.stage__disc {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  border-radius: 50%;
+  margin: 6px 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at center,
+    var(--raised) 0%,
+    var(--bg) 52%,
+    color-mix(in srgb, var(--border-strong) 45%, var(--bg)) 53%,
+    var(--bg) 55%,
+    var(--raised) 100%
+  );
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.4),
+    0 0 40px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.stage__disc-ring {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 32%, var(--border-strong));
+}
+
+.stage__disc-core {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, var(--surface)), var(--raised));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  color: var(--accent);
+  box-shadow: 0 0 20px var(--accent-glow);
 }
 
 .stage__hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   padding: 4px 12px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent-text);
   border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .stage__hero-title {
-  font-size: clamp(28px, 4vw, 38px);
+  font-size: 26px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.025em;
@@ -120,15 +176,15 @@
 
 .stage__hero-subtitle {
   color: var(--muted);
-  font-size: 15px;
-  max-width: 640px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .stage__hero-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
   margin-top: 20px;
 }
 
@@ -139,40 +195,76 @@
   background: var(--raised);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 5px 14px;
+  padding: 4px 12px;
 }
 
 .stage--playing {
   background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 10%, var(--surface)),
-    var(--surface)
+    170deg,
+    color-mix(in srgb, var(--accent) 11%, var(--surface)),
+    var(--surface) 55%
   );
-  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+}
+
+.stage__playing-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stage__playing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .stage__playing-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-text);
-  margin-bottom: 6px;
+}
+
+.stage__live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.stage__art-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    0 0 36px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.stage__art-wrap .cover {
+  border-radius: 16px;
 }
 
 .stage__genre-tag {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .stage__visualizer {
-  margin-top: 20px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
 }
 
 .stage__title {
-  font-size: clamp(26px, 4vw, 36px);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   text-wrap: balance;
   transition: opacity 0.25s ease;
@@ -183,7 +275,7 @@
 }
 
 .stage__subtitle {
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 14px;
   color: var(--muted);
 }
@@ -191,18 +283,19 @@
 .spectrum {
   display: block;
   width: 100%;
-  height: 80px;
+  height: 68px;
 }
 
-/* ── Library ───────────────────────────────────────────── */
+/* ── Library (right main workspace) ────────────────────── */
 
 .library--card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 24px 28px;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.2);
-  margin-top: 24px;
+  border-radius: 22px;
+  padding: 26px 28px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+  margin-top: 0;
+  min-width: 0;
 }
 
 .library__header {
@@ -439,7 +532,18 @@
 .song-row__actions {
   grid-area: actions;
   display: flex;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
+}
+
+.song-row__actions .btn-text {
+  padding: 4px 9px;
+  border-radius: 6px;
+  transition: background var(--transition-fast, 0.14s ease), color var(--transition-fast, 0.14s ease);
+}
+
+.song-row__actions .btn-text:hover:not(:disabled) {
+  background: var(--raised);
 }
 
 .song-row--editing {
@@ -604,6 +708,20 @@
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* ── Tablet / Narrow desktop: collapse split-pane to stack ── */
+
+@media (max-width: 960px) {
+  .app-main {
+    grid-template-columns: 1fr;
+    padding: 16px 20px 56px;
+    gap: 20px;
+  }
+
+  .stage--card {
+    position: static;
+  }
 }
 
 /* ── Small screens ─────────────────────────────────────── */
@@ -940,20 +1058,26 @@ kbd {
 
 .song-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
-  gap: 24px 18px;
-  padding: 22px 0;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 18px;
+  padding: 20px 0;
 }
 
 .song-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  transition: transform var(--transition-fast, 0.14s ease);
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  transition: transform var(--transition-fast, 0.14s ease), border-color var(--transition-fast, 0.14s ease), box-shadow var(--transition-fast, 0.14s ease);
 }
 
 .song-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
 
 .song-card__art {
