@@ -125,8 +125,11 @@ export function SpinnerIcon({ size }: IconProps) {
   );
 }
 
-/** The product mark: one cycle of a sine wave. */
-export function WaveMark({ size = 22 }: IconProps) {
+/** The product mark: one cycle of a sine wave (or a seamless traveling wave when `animated`). */
+export function WaveMark({
+  size = 22,
+  animated = false,
+}: IconProps & { animated?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 12"
@@ -134,9 +137,15 @@ export function WaveMark({ size = 22 }: IconProps) {
       height={size / 2}
       aria-hidden="true"
       focusable="false"
+      className={animated ? "wave-mark wave-mark--animated" : "wave-mark"}
     >
       <path
-        d="M1 6c2.5-6 5-6 7.5 0s5 6 7.5 0 5-6 7.5 0"
+        className="wave-mark__path"
+        d={
+          animated
+            ? "M-14 6c2.5-6 5-6 7.5 0s5 6 7.5 0 5-6 7.5 0 5 6 7.5 0 5-6 7.5 0 5 6 7.5 0"
+            : "M1 6c2.5-6 5-6 7.5 0s5 6 7.5 0 5-6 7.5 0"
+        }
         stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"

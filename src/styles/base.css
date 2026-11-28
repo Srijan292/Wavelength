@@ -605,10 +605,28 @@ button:disabled {
   }
 }
 
+.wave-mark--animated {
+  overflow: hidden;
+}
+
+.wave-mark--animated .wave-mark__path {
+  animation: waveTravel 0.9s linear infinite;
+}
+
+@keyframes waveTravel {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(15px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .splash,
   .splash__inner,
-  .splash__bars span {
+  .splash__bars span,
+  .wave-mark--animated .wave-mark__path {
     animation: none;
     transition: opacity 0.2s ease;
   }

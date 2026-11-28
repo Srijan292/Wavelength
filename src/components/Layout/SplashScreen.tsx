@@ -12,7 +12,7 @@ export function SplashScreen({ exiting }: SplashScreenProps) {
     >
       <div className="splash__inner">
         <div className="splash__mark">
-          <WaveMark size={44} />
+          <WaveMark size={48} animated />
         </div>
         <span className="splash__wordmark">Wavelength</span>
         <div className="splash__bars">
