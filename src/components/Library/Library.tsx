@@ -72,9 +72,12 @@ export function Library() {
     currentSong,
     isPlaying,
     playQueue,
+    loadQueue,
+    queueMany,
     togglePlayPause,
     addToQueue,
     playNextInQueue,
+    removeSongFromQueueById,
     forgetSong,
     syncSong,
   } = usePlayer();
@@ -92,6 +95,7 @@ export function Library() {
     forgetSongFromPlaylists,
   } = usePlaylists();
   const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
+  const [playingPlaylistId, setPlayingPlaylistId] = useState<string | null>(null);
   const [creatingPlaylist, setCreatingPlaylist] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const [renamingPlaylist, setRenamingPlaylist] = useState(false);
@@ -162,10 +166,30 @@ export function Library() {
   }
 
   function handleRowPlay(song: Song, index: number) {
-    if (currentSong?.id === song.id) {
+    if (currentSong?.id === song.id && isPlaying) {
+      void togglePlayPause();
+    } else if (currentSong?.id === song.id && !isPlaying && activePlaylistId === playingPlaylistId) {
       void togglePlayPause();
     } else {
+      setPlayingPlaylistId(activePlaylistId);
       playQueue(visibleSongs, index);
+    }
+  }
+
+  function selectPlaylist(pl: Playlist | null) {
+    setActivePlaylistId(pl ? pl.id : null);
+    setRenamingPlaylist(false);
+    // If nothing is currently playing, auto-load the playlist's songs into the queue
+    // so the Queue drawer and PlayerBar Play button are ready immediately.
+    if (pl && !isPlaying && !currentSong) {
+      const byId = new Map(songs.map((s) => [s.id, s]));
+      const plSongs = pl.songIds
+        .map((id) => byId.get(id))
+        .filter((s): s is Song => s !== undefined);
+      if (plSongs.length > 0) {
+        setPlayingPlaylistId(pl.id);
+        loadQueue(plSongs);
+      }
     }
   }
 
@@ -308,10 +332,7 @@ export function Library() {
             role="tab"
             aria-selected={!activePlaylist}
             className={!activePlaylist ? "chip chip--on" : "chip"}
-            onClick={() => {
-              setActivePlaylistId(null);
-              setRenamingPlaylist(false);
-            }}
+            onClick={() => selectPlaylist(null)}
           >
             All songs · {songs.length}
           </button>
@@ -322,10 +343,7 @@ export function Library() {
               role="tab"
               aria-selected={activePlaylist?.id === pl.id}
               className={activePlaylist?.id === pl.id ? "chip chip--on" : "chip"}
-              onClick={() => {
-                setActivePlaylistId(pl.id);
-                setRenamingPlaylist(false);
-              }}
+              onClick={() => selectPlaylist(pl)}
             >
               {pl.name} · {pl.songIds.length}
             </button>
@@ -395,9 +413,23 @@ export function Library() {
                   type="button"
                   className="btn-primary"
                   disabled={visibleSongs.length === 0}
-                  onClick={() => playQueue(visibleSongs, 0)}
+                  onClick={() => {
+                    setPlayingPlaylistId(activePlaylist.id);
+                    playQueue(visibleSongs, 0);
+                  }}
                 >
                   Play playlist
+                </button>
+                <button
+                  type="button"
+                  className="btn-text"
+                  disabled={visibleSongs.length === 0}
+                  onClick={() => {
+                    queueMany(visibleSongs);
+                    notify(`Queued ${visibleSongs.length} ${visibleSongs.length === 1 ? "song" : "songs"}`);
+                  }}
+                >
+                  Queue all
                 </button>
                 <button
                   type="button"
@@ -552,12 +584,16 @@ export function Library() {
                   onDelete={() => setPendingDelete(song)}
                   onRename={(patch) => handleRename(song, patch)}
                   onUploadCover={(file) => handleUploadCover(song, file)}
+                  playingPlaylistId={playingPlaylistId}
                   onRemoveFromPlaylist={
                     activePlaylist
                       ? () =>
-                          void removeSongFromPlaylist(activePlaylist.id, song.id).then(() =>
-                            notify(`Removed from "${activePlaylist.name}"`)
-                          )
+                          void removeSongFromPlaylist(activePlaylist.id, song.id).then(() => {
+                            if (playingPlaylistId === activePlaylist.id) {
+                              removeSongFromQueueById(song.id);
+                            }
+                            notify(`Removed from "${activePlaylist.name}"`);
+                          })
                       : undefined
                   }
                 />

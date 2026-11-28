@@ -50,6 +50,10 @@ interface PlayerContextValue {
   error: string | null;
   /** Replace the queue with `songs` and start playing at `startIndex`. */
   playQueue: (songs: Song[], startIndex: number) => void;
+  /** Pre-load a queue without starting playback (e.g. when selecting a playlist while idle). */
+  loadQueue: (songs: Song[]) => void;
+  /** Append multiple songs to the queue (starting at index 0 if the queue was empty). */
+  queueMany: (songs: Song[]) => void;
   /** Jump to an entry that is already in the queue. */
   jumpTo: (index: number) => void;
   addToQueue: (song: Song) => void;
@@ -57,6 +61,8 @@ interface PlayerContextValue {
   playNextInQueue: (song: Song) => void;
   /** Remove a queued song. The song that is playing can't be removed. */
   removeFromQueue: (index: number) => void;
+  /** Remove upcoming instances of a song by ID (used when removing from an active playlist). */
+  removeSongFromQueueById: (songId: string) => void;
   /** Drop everything except the song that is playing. */
   clearUpcoming: () => void;
   togglePlayPause: () => void;
@@ -266,8 +272,46 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const addToQueue = useCallback((song: Song) => {
-    setQueue((prev) => [...prev, song]);
+    setQueue((prev) => {
+      if (prev.length === 0) setCurrentIndex(0);
+      return [...prev, song];
+    });
   }, []);
+
+  const loadQueue = useCallback((songsToLoad: Song[]) => {
+    const list = [...songsToLoad];
+    playedRef.current = new Set();
+    historyRef.current = [];
+    setQueue(list);
+    setCurrentIndex(list.length > 0 ? 0 : -1);
+  }, []);
+
+  const queueMany = useCallback((songsToAppend: Song[]) => {
+    if (songsToAppend.length === 0) return;
+    setQueue((prev) => {
+      if (prev.length === 0) setCurrentIndex(0);
+      return [...prev, ...songsToAppend];
+    });
+  }, []);
+
+  const removeSongFromQueueById = useCallback(
+    (songId: string) => {
+      setQueue((prev) => {
+        let shift = 0;
+        const next = prev.filter((s, i) => {
+          if (i === currentIndex) return true;
+          if (s.id === songId) {
+            if (i < currentIndex) shift += 1;
+            return false;
+          }
+          return true;
+        });
+        if (shift > 0) setCurrentIndex((idx) => Math.max(0, idx - shift));
+        return next;
+      });
+    },
+    [currentIndex]
+  );
 
   const playNextInQueue = useCallback(
     (song: Song) => {
@@ -666,10 +710,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       sleepAt,
       error,
       playQueue,
+      loadQueue,
+      queueMany,
       jumpTo,
       addToQueue,
       playNextInQueue,
       removeFromQueue,
+      removeSongFromQueueById,
       clearUpcoming,
       togglePlayPause,
       playNext,
@@ -704,10 +751,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       sleepAt,
       error,
       playQueue,
+      loadQueue,
+      queueMany,
       jumpTo,
       addToQueue,
       playNextInQueue,
       removeFromQueue,
+      removeSongFromQueueById,
       clearUpcoming,
       togglePlayPause,
       playNext,

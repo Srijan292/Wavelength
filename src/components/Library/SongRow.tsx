@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import type { Song, SongPatch } from "../../lib/backend";
 import { useFavorites } from "../../context/FavoritesContext";
 import { usePlaylists } from "../../context/PlaylistsContext";
+import { usePlayer } from "../../context/PlayerContext";
 import { useToast } from "../../context/ToastContext";
 import { formatDuration } from "../../lib/format";
 import { HeartIcon, MoreIcon, PauseIcon, PlayIcon } from "../icons";
@@ -19,6 +20,7 @@ interface SongRowProps {
   onRename: (patch: SongPatch) => Promise<unknown>;
   onUploadCover: (file: File) => Promise<unknown>;
   onRemoveFromPlaylist?: () => void;
+  playingPlaylistId?: string | null;
 }
 
 export function SongRow({
@@ -33,9 +35,11 @@ export function SongRow({
   onRename,
   onUploadCover,
   onRemoveFromPlaylist,
+  playingPlaylistId,
 }: SongRowProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const { playlists, addSongToPlaylist, removeSongFromPlaylist, createPlaylist } = usePlaylists();
+  const { addToQueue, removeSongFromQueueById } = usePlayer();
   const notify = useToast();
   const favorite = isFavorite(song.id);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -69,10 +73,18 @@ export function SongRow({
     try {
       if (inPlaylist) {
         await removeSongFromPlaylist(playlistId, song.id);
+        if (playingPlaylistId === playlistId) {
+          removeSongFromQueueById(song.id);
+        }
         notify(`Removed from "${name}"`);
       } else {
         await addSongToPlaylist(playlistId, song.id);
-        notify(`Added to "${name}"`);
+        if (playingPlaylistId === playlistId) {
+          addToQueue(song);
+          notify(`Added to "${name}" & queue`);
+        } else {
+          notify(`Added to "${name}"`);
+        }
       }
     } catch (err) {
       notify(err instanceof Error ? err.message : "Could not update playlist.");
