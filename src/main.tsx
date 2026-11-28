@@ -12,7 +12,7 @@ import App from "./App";
 import { applyTheme, loadThemeSettings } from "./lib/theme";
 
 const saved = loadThemeSettings();
-applyTheme(saved.theme, saved.accent);
+applyTheme(saved);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

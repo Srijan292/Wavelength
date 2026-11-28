@@ -1,7 +1,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { usePlayer } from "../../context/PlayerContext";
 import { useTheme } from "../../context/ThemeContext";
-import { ACCENTS, THEME_CHOICES } from "../../lib/theme";
+import {
+  ACCENTS,
+  CORNER_CHOICES,
+  DENSITY_CHOICES,
+  GLOW_CHOICES,
+  THEME_CHOICES,
+} from "../../lib/theme";
 import { ContrastIcon } from "../icons";
 
 const SLEEP_OPTIONS: { minutes: number | null; label: string }[] = [
@@ -20,7 +26,21 @@ const SHORTCUTS: { keys: string; action: string }[] = [
 ];
 
 export function SettingsMenu() {
-  const { theme, accent, resolved, setTheme, setAccent } = useTheme();
+  const {
+    theme,
+    accent,
+    customColor,
+    corners,
+    density,
+    glow,
+    resolved,
+    setTheme,
+    setAccent,
+    setCustomColor,
+    setCorners,
+    setDensity,
+    setGlow,
+  } = useTheme();
   const { sleepAt, setSleepTimer } = usePlayer();
   const [open, setOpen] = useState(false);
   const [sleepChoice, setSleepChoice] = useState<number | null>(null);
@@ -97,6 +117,73 @@ export function SettingsMenu() {
                   onClick={() => setAccent(option.value)}
                 />
               ))}
+              <label
+                className={accent === "custom" ? "swatch swatch--custom swatch--on" : "swatch swatch--custom"}
+                title="Custom color"
+                style={{ backgroundColor: accent === "custom" ? customColor : undefined }}
+              >
+                <input
+                  type="color"
+                  value={customColor}
+                  aria-label="Pick custom accent color"
+                  onChange={(e) => setCustomColor(e.target.value)}
+                />
+              </label>
+            </div>
+          </section>
+
+          <section className="settings__section">
+            <h3>Corners</h3>
+            <div className="segmented" role="radiogroup" aria-label="Corner style">
+              {CORNER_CHOICES.map((choice) => (
+                <button
+                  key={choice.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={corners === choice.value}
+                  className={corners === choice.value ? "segmented__item segmented__item--on" : "segmented__item"}
+                  onClick={() => setCorners(choice.value)}
+                >
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="settings__section settings__row-split">
+            <div>
+              <h3>Density</h3>
+              <div className="segmented" role="radiogroup" aria-label="List density">
+                {DENSITY_CHOICES.map((choice) => (
+                  <button
+                    key={choice.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={density === choice.value}
+                    className={density === choice.value ? "segmented__item segmented__item--on" : "segmented__item"}
+                    onClick={() => setDensity(choice.value)}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h3>Glow</h3>
+              <div className="segmented" role="radiogroup" aria-label="Ambient glow">
+                {GLOW_CHOICES.map((choice) => (
+                  <button
+                    key={choice.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={glow === choice.value}
+                    className={glow === choice.value ? "segmented__item segmented__item--on" : "segmented__item"}
+                    onClick={() => setGlow(choice.value)}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </section>
 
