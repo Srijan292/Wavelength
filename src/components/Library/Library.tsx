@@ -11,12 +11,13 @@ import { UploadButton } from "./UploadButton";
 import { SongRow } from "./SongRow";
 import { SongCard } from "./SongCard";
 
-type SortKey = "recent" | "title" | "artist" | "duration";
+type SortKey = "recent" | "title" | "artist" | "genre" | "duration";
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "recent", label: "Recently added" },
   { value: "title", label: "Title" },
   { value: "artist", label: "Artist" },
+  { value: "genre", label: "Genre" },
   { value: "duration", label: "Duration" },
 ];
 
@@ -40,6 +41,14 @@ function sortSongs(songs: Song[], key: SortKey): Song[] {
       if (!a.artist) return 1;
       if (!b.artist) return -1;
       return collator.compare(a.artist, b.artist) || collator.compare(a.title, b.title);
+    });
+  } else if (key === "genre") {
+    // Songs without a genre sink to the bottom; within a genre, sort by title.
+    sorted.sort((a, b) => {
+      if (!a.genre && !b.genre) return collator.compare(a.title, b.title);
+      if (!a.genre) return 1;
+      if (!b.genre) return -1;
+      return collator.compare(a.genre, b.genre) || collator.compare(a.title, b.title);
     });
   } else {
     sorted.sort((a, b) => (a.duration ?? 0) - (b.duration ?? 0));
