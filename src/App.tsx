@@ -1,8 +1,9 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { PlayerProvider } from "./context/PlayerContext";
 import { AuthScreen } from "./components/Auth/AuthScreen";
 import { AppShell } from "./components/Layout/AppShell";
+import { SplashScreen } from "./components/Layout/SplashScreen";
 import { Library } from "./components/Library/Library";
 import { NowPlaying } from "./components/Player/NowPlaying";
 import { EqualizerPanel } from "./components/Player/EqualizerPanel";
@@ -43,11 +44,28 @@ function SignedInApp() {
 
 function AppContent() {
   const { user, loading } = useAuth();
+  const [minDelayDone, setMinDelayDone] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
 
-  if (loading) {
-    return <div className="app-loading">Loading…</div>;
-  }
-  return user ? <SignedInApp /> : <AuthScreen />;
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMinDelayDone(true), 950);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const exiting = minDelayDone && !loading;
+
+  useEffect(() => {
+    if (!exiting) return;
+    const timer = window.setTimeout(() => setSplashDone(true), 460);
+    return () => window.clearTimeout(timer);
+  }, [exiting]);
+
+  return (
+    <>
+      {!loading && (user ? <SignedInApp /> : <AuthScreen />)}
+      {!splashDone && <SplashScreen exiting={exiting} />}
+    </>
+  );
 }
 
 export default function App() {
