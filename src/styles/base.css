@@ -190,7 +190,7 @@
 
 @media (max-width: 640px) {
   :root {
-    --player-h: 112px;
+    --player-h: calc(108px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -217,6 +217,7 @@ body {
   font-size: var(--text-size);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 h1,
@@ -239,6 +240,8 @@ input {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:disabled {

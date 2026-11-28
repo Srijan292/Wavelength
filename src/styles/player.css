@@ -196,13 +196,40 @@
 
 @media (max-width: 640px) {
   .player-bar {
-    padding: 0 16px;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
       "meta controls extras"
       "progress progress progress";
-    column-gap: 8px;
-    row-gap: 6px;
+    column-gap: 6px;
+    row-gap: 4px;
+  }
+
+  .player-bar__thumb {
+    width: 38px;
+    height: 38px;
+  }
+
+  .player-bar__controls {
+    gap: 2px;
+  }
+
+  .player-bar__controls .btn-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .player-bar__controls .btn-icon--primary {
+    width: 40px;
+    height: 40px;
+  }
+
+  .player-bar__extras {
+    gap: 4px;
+  }
+
+  .player-bar__rate {
+    display: none;
   }
 
   .player-bar__volume {
@@ -210,7 +237,18 @@
   }
 
   .player-bar__error {
-    padding: 8px 16px;
+    padding: 8px 14px;
+  }
+
+  .range::-webkit-slider-thumb {
+    width: 15px;
+    height: 15px;
+    margin-top: -5px;
+  }
+
+  .range::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
   }
 }
 
