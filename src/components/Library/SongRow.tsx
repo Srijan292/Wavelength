@@ -153,9 +153,6 @@ export function SongRow({
   }
 
   const showPause = isActive && isPlaying;
-  const subtitle = song.genre
-    ? `${song.artist || "Unknown artist"} · ${song.genre}`
-    : song.artist || "Unknown artist";
 
   return (
     <div className={isActive ? "song-row song-row--active" : "song-row"}>
@@ -177,7 +174,15 @@ export function SongRow({
 
       <div className="song-row__meta">
         <span className="song-row__title">{song.title}</span>
-        <span className="song-row__artist">{subtitle}</span>
+        <span className="song-row__artist">{song.artist || "Unknown artist"}</span>
+      </div>
+
+      <div className="song-row__genre">
+        {song.genre ? (
+          <span className="genre-badge">{song.genre}</span>
+        ) : (
+          <span className="genre-badge genre-badge--empty">—</span>
+        )}
       </div>
 
       <span className="song-row__duration">{formatDuration(song.duration)}</span>

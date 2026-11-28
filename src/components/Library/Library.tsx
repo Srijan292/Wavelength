@@ -206,7 +206,7 @@ export function Library() {
 
   return (
     <section
-      className="library"
+      className="library library--card"
       aria-labelledby="library-heading"
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
@@ -323,28 +323,38 @@ export function Library() {
             ))}
           </div>
         ) : (
-          <div className="song-list">
-            {visibleSongs.map((song, index) => (
-              <SongRow
-                key={song.id}
-                song={song}
-                index={index}
-                isActive={currentSong?.id === song.id}
-                isPlaying={isPlaying}
-                onPlay={() => handleRowPlay(song, index)}
-                onQueue={() => {
-                  addToQueue(song);
-                  notify("Added to queue");
-                }}
-                onPlayNext={() => {
-                  playNextInQueue(song);
-                  notify("Playing next");
-                }}
-                onDelete={() => setPendingDelete(song)}
-                onRename={(patch) => handleRename(song, patch)}
-                onUploadCover={(file) => handleUploadCover(song, file)}
-              />
-            ))}
+          <div className="song-list-container">
+            <div className="song-table-header" aria-hidden="true">
+              <span className="th-cell th-num">#</span>
+              <span className="th-cell th-cover"></span>
+              <span className="th-cell th-title">TITLE</span>
+              <span className="th-cell th-genre">GENRE</span>
+              <span className="th-cell th-time">TIME</span>
+              <span className="th-cell th-actions">ACTIONS</span>
+            </div>
+            <div className="song-list">
+              {visibleSongs.map((song, index) => (
+                <SongRow
+                  key={song.id}
+                  song={song}
+                  index={index}
+                  isActive={currentSong?.id === song.id}
+                  isPlaying={isPlaying}
+                  onPlay={() => handleRowPlay(song, index)}
+                  onQueue={() => {
+                    addToQueue(song);
+                    notify("Added to queue");
+                  }}
+                  onPlayNext={() => {
+                    playNextInQueue(song);
+                    notify("Playing next");
+                  }}
+                  onDelete={() => setPendingDelete(song)}
+                  onRename={(patch) => handleRename(song, patch)}
+                  onUploadCover={(file) => handleUploadCover(song, file)}
+                />
+              ))}
+            </div>
           </div>
         )
       )}
