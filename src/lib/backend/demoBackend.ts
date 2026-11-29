@@ -73,6 +73,15 @@ export function createDemoBackend(): Backend {
       return { error: null };
     },
 
+    async verifySignUpOtp(email) {
+      signInWith(email);
+      return { error: null };
+    },
+
+    async resendConfirmation() {
+      return { error: null };
+    },
+
     async signOut() {
       user = null;
       emit();

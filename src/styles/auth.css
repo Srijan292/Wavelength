@@ -109,3 +109,35 @@
     font-size: 28px;
   }
 }
+
+.auth-otp-header {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.auth-otp-header h2 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.auth-otp-header p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.auth-otp-input {
+  text-align: center;
+  font-size: 20px !important;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

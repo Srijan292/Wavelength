@@ -43,6 +43,8 @@ export interface Backend {
   onAuthChange(callback: (user: AppUser | null) => void): () => void;
   signUp(email: string, password: string): Promise<AuthResult>;
   signIn(email: string, password: string): Promise<AuthResult>;
+  verifySignUpOtp(email: string, token: string): Promise<AuthResult>;
+  resendConfirmation(email: string): Promise<AuthResult>;
   signOut(): Promise<void>;
   listSongs(): Promise<Song[]>;
   addSong(file: File, duration: number | null): Promise<Song>;

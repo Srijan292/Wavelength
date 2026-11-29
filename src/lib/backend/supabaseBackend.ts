@@ -54,6 +54,23 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return { error: error?.message ?? null };
     },
 
+    async verifySignUpOtp(email, token): Promise<AuthResult> {
+      const { error } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token: token.trim(),
+        type: "signup",
+      });
+      return { error: error?.message ?? null };
+    },
+
+    async resendConfirmation(email): Promise<AuthResult> {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+      });
+      return { error: error?.message ?? null };
+    },
+
     async signOut() {
       await supabase.auth.signOut();
     },
