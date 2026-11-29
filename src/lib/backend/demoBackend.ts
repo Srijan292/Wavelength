@@ -73,6 +73,11 @@ export function createDemoBackend(): Backend {
       return { error: null };
     },
 
+    async signInWithGoogle() {
+      signInWith("demo@wavelength.app");
+      return { error: null };
+    },
+
     async verifySignUpOtp(email) {
       signInWith(email);
       return { error: null };

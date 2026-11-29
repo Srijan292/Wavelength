@@ -1,13 +1,20 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { WaveMark } from "../icons";
+import { GoogleIcon, WaveMark } from "../icons";
 
 type Mode = "signIn" | "signUp" | "verifyOtp";
 
 const RESEND_COOLDOWN_SEC = 60;
 
 export function AuthScreen() {
-  const { signIn, signUp, verifySignUpOtp, resendConfirmation, mode: backendMode } = useAuth();
+  const {
+    signIn,
+    signUp,
+    signInWithGoogle,
+    verifySignUpOtp,
+    resendConfirmation,
+    mode: backendMode,
+  } = useAuth();
   const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,6 +52,25 @@ export function AuthScreen() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't resend verification.");
     } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogle() {
+    if (submitting) return;
+    setError(null);
+    setInfo(null);
+    setSubmitting(true);
+    try {
+      const result = await signInWithGoogle();
+      if (result.error) {
+        setError(result.error);
+        setSubmitting(false);
+      }
+      // On success in Supabase mode, the browser redirects to Google.
+      if (backendMode === "demo") setSubmitting(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start Google sign-in.");
       setSubmitting(false);
     }
   }
@@ -204,6 +230,23 @@ export function AuthScreen() {
           <button type="submit" className="btn-primary btn-primary--wide" disabled={submitting}>
             {submitting ? "Please wait…" : submitLabel}
           </button>
+
+          {mode !== "verifyOtp" && (
+            <>
+              <div className="auth-divider" aria-hidden="true">
+                <span>or</span>
+              </div>
+              <button
+                type="button"
+                className="btn-google"
+                disabled={submitting}
+                onClick={() => void handleGoogle()}
+              >
+                <GoogleIcon />
+                <span>Continue with Google</span>
+              </button>
+            </>
+          )}
 
           {mode === "verifyOtp" && (
             <div className="auth-otp-actions">

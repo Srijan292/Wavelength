@@ -43,6 +43,7 @@ export interface Backend {
   onAuthChange(callback: (user: AppUser | null) => void): () => void;
   signUp(email: string, password: string): Promise<AuthResult>;
   signIn(email: string, password: string): Promise<AuthResult>;
+  signInWithGoogle(): Promise<AuthResult>;
   verifySignUpOtp(email: string, token: string): Promise<AuthResult>;
   resendConfirmation(email: string): Promise<AuthResult>;
   signOut(): Promise<void>;

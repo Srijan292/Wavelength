@@ -54,6 +54,16 @@ export function createSupabaseBackend(url: string, anonKey: string): Backend {
       return { error: error?.message ?? null };
     },
 
+    async signInWithGoogle(): Promise<AuthResult> {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin,
+        },
+      });
+      return { error: error?.message ?? null };
+    },
+
     async verifySignUpOtp(email, token): Promise<AuthResult> {
       const { error } = await supabase.auth.verifyOtp({
         email: email.trim(),

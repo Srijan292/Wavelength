@@ -15,6 +15,7 @@ interface AuthContextValue {
   mode: "supabase" | "demo";
   signUp: (email: string, password: string) => Promise<AuthResult>;
   signIn: (email: string, password: string) => Promise<AuthResult>;
+  signInWithGoogle: () => Promise<AuthResult>;
   verifySignUpOtp: (email: string, token: string) => Promise<AuthResult>;
   resendConfirmation: (email: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       mode: backend.mode,
       signUp: (email, password) => backend.signUp(email, password),
       signIn: (email, password) => backend.signIn(email, password),
+      signInWithGoogle: () => backend.signInWithGoogle(),
       verifySignUpOtp: (email, token) => backend.verifySignUpOtp(email, token),
       resendConfirmation: (email) => backend.resendConfirmation(email),
       signOut: () => backend.signOut(),
